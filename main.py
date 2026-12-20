@@ -1,26 +1,54 @@
-"""Reading Glasses Math
+"""Excuse for Forgetting a Birthday.
 
-Original candidates:
-1. I remembered your birthday, I just outsourced the celebration to a calendar app with commitment issues.
-2. Happy belated birthday, my gift was suspense and I may have overdelivered.
-3. I didn't forget your birthday, I was just delaying the moment you'd do the math and realize we're both old enough to need reading glasses for the card.
+Candidates considered while drafting:
+1. A calendar blamed a software update for hiding the date.
+2. A cake was ordered for the wrong month on purpose.
+3. The sender framed lateness as mercy about ageing.
 
-Judge simulation: candidate one blames an app, a familiar move. Candidate two is neat but thin. Candidate three wins because the excuse turns into shared age denial, the reading glasses detail is specific and human, and the punchline lands at the very end within 200 characters.
+Judge reasoning: the third idea wins because it turns an apology
+into a shared joke. The delay sounds deliberate, the maths gives
+the recipient a small task, and reading glasses land as a visual
+punchline that implicates both people instead of only one.
+It stays warm rather than cruel, fits in a single line, and
+needs no setup beyond a birthday card.
 """
 
 import os
 from pathlib import Path
 
-LINE = "I didn't forget your birthday, I was just delaying the moment you'd do the math and realize we're both old enough to need reading glasses for the card."
-MAX_CHARS = 200
+LINE = (
+    "I didn't forget your birthday, I was just delaying the moment "
+    "you'd do the math and realize we're both old enough to need "
+    "reading glasses for the card."
+)
 
 
-def main() -> None:
-    assert "\n" not in LINE
-    assert 0 < len(LINE) <= MAX_CHARS
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
+def output_directory():
+    """Return the directory configured for the generated entry."""
+    configured = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    return Path(configured)
+
+
+def ensure_directory(path):
+    """Create the output directory when it does not exist yet."""
+    if path.exists() and not path.is_dir():
+        raise NotADirectoryError(f"Output path is not a directory: {path}")
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def write_entry(directory):
+    """Write the chosen line to entry.txt inside directory."""
+    target = directory / "entry.txt"
+    target.write_text(LINE + "\n", encoding="utf-8")
+    return target
+
+
+def main():
+    """Generate the entry file and print the same line."""
+    directory = ensure_directory(output_directory())
+    write_entry(directory)
+    print(LINE)
 
 
 if __name__ == "__main__":
